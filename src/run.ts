@@ -1,49 +1,30 @@
 import * as core from "@actions/core";
-import fs from "fs";
-import {applyEdits, modify} from "jsonc-parser";
-import {escapeRegExp} from "./utils/index.js";
-import {getVersions} from "./utils/getVersions.js";
+import {FileSystem} from "@wocker/helpers";
+import {PackageJson} from "./makes/PackageJson.js";
+import {parseDependencies, setupDependency, setupVersion} from "./utils/index.js";
 
 
-export const run = async (): Promise<void> => {
+export const run = async (fs: FileSystem = new FileSystem(process.cwd())): Promise<void> => {
     const tag = core.getInput("tag"),
-          registryUrl = core.getInput("registry-url");
+          registryUrl = core.getInput("registry-url"),
+          dependencies = parseDependencies(core.getInput("dependencies")),
+          dependenciesTag = core.getInput("dependencies-tag");
 
-    if(!tag) {
-        throw new Error("Tag not provided");
+    if(!tag && dependencies.length === 0) {
+        throw new Error("Nothing to do: provide tag and/or dependencies");
     }
 
-    if(!fs.existsSync("package.json")) {
-        throw new Error("File package.json is missing");
+    const packageJson = PackageJson.make(fs);
+
+    if(tag) {
+        await setupVersion(packageJson, tag, registryUrl);
     }
 
-    let packageContent = fs.readFileSync("package.json").toString();
-
-    const packageData = JSON.parse(packageContent);
-
-    if(!packageData.version) {
-        throw new Error("Version field is missing in package.json");
+    for(const dependency of dependencies) {
+        await setupDependency(packageJson, dependency, dependenciesTag, registryUrl);
     }
 
-    const versions = await getVersions(registryUrl, packageData.name);
-
-    const lastIndex = Object.keys(versions).reduce((index, version) => {
-        const regExp = new RegExp(`^${escapeRegExp(packageData.version)}-${tag}\.(\\d+)$`);
-
-        if(regExp.test(version)) {
-            const [, currentIndex] = regExp.exec(version) || [];
-
-            index = Math.max(index, parseInt(currentIndex));
-        }
-
-        return index;
-    }, -1);
-
-    const newVersion = `${packageData.version}-${tag}.${lastIndex + 1}`;
-
-    packageContent = applyEdits(packageContent, modify(packageContent, ["version"], newVersion, {}));
-
-    fs.writeFileSync("package.json", packageContent);
-
-    core.info(`NPM version changed: ${packageData.version} -> ${newVersion}.`);
-}
+    if(packageJson.isDirty()) {
+        packageJson.save();
+    }
+};

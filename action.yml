@@ -1,14 +1,20 @@
 name: "Setup NPM Version"
-description: "Sets up package version with tag and auto-incremented index"
+description: "Sets up prerelease version of a package and its dependencies"
 author: "Kris Papercut"
 inputs:
     tag:
-        required: true
-        description: "The tag of your package for increment"
+        required: false
+        description: "Prerelease tag for the package version, e.g. beta: 1.0.0 -> 1.0.0-beta.N, where N is auto-incremented"
+    dependencies:
+        required: false
+        description: "Dependencies to switch to prerelease versions, one per line. Optionally followed by ':' and a space-separated list of packages whose overrides get the same version"
+    dependencies-tag:
+        required: false
+        description: "dist-tag for dependencies. If omitted, the highest dist-tag version that matches the dependency version is used"
     registry-url:
-        description: "Optional registry to set up for auth. Will set the registry in a project level .npmrc and .yarnrc file, and set up auth to read in from env.NODE_AUTH_TOKEN."
-        default: "https://registry.npmjs.org"
+        required: false
+        description: "Registry to read published versions from. Defaults to the registry configured in .npmrc"
 
 runs:
-    using: node20
+    using: node24
     main: "./index.js"
