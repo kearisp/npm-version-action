@@ -1,9 +1,9 @@
 {
     "name": "@kearisp/setup-npm-version-action",
-    "version": "0.0.3",
+    "version": "0.0.4",
     "type": "module",
     "author": "Kris Papercut <krispcut@gmail.com>",
-    "description": "Sets up package version with tag and auto-incremented index",
+    "description": "Sets up prerelease version of a package and its dependencies",
     "license": "MIT",
     "main": "index.js",
     "scripts": {
@@ -16,10 +16,10 @@
     "dependencies": {
         "@actions/core": "^1.11.1",
         "@actions/exec": "^1.1.1",
-        "jsonc-parser": "^3.3.1"
+        "@wocker/helpers": "^1.2.0-beta.0"
     },
     "devDependencies": {
-        "@types/node": "^22.15.17",
+        "@types/node": "^24.10.1",
         "@vercel/ncc": "^0.38.3",
         "@vitest/coverage-v8": "^4.0.8",
         "memfs": "^4.17.1",

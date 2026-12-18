@@ -6,6 +6,6 @@ try {
     await run();
 }
 catch(err) {
-    core.setFailed((err as Error).message || "Some error");
+    core.setFailed(err instanceof Error ? err.message : String(err));
     process.exit(1);
 }

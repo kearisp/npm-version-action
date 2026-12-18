@@ -6,9 +6,11 @@ on:
           - reopened
           - synchronize
         paths:
-          - src
+          - src/**
+          - action.yml
           - package.json
           - tsconfig.json
+          - tsconfig.build.json
 jobs:
     build:
         name: Build
